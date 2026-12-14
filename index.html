@@ -5,57 +5,60 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio — prototipo</title>
 <style>
-  :root{--ink:#0b0b0b;--paper:#fafafa}
+  :root{--ink:#000;--paper:#fafafa;--giallo:#e6ec3a;--verde:#2ec466;--arancio:#f5823c;--pervinca:#6f86f0;--rosa:#f492c2;--rosso:#f25a5e}
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;color:var(--paper);font:500 18px/1.3 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;overflow:hidden;
+  body{margin:0;min-height:100vh;color:var(--paper);font:500 18px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;overflow:hidden;
     background:var(--ink)}
   canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}
   a{color:inherit;text-decoration:none}
   button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-  :focus-visible{outline:2px solid #7c6cff;outline-offset:3px}
+  :focus-visible{outline:3px solid var(--paper);outline-offset:3px}
   header{position:fixed;inset:23px 23px auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:2}
-  .orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--ink);
-    background:radial-gradient(circle at 70% 25%,#2ff5d0,#48d12c 45%,#0d2a12 90%);transition:transform .3s}
+  .orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--ink);font-size:24px;
+    background:var(--giallo);transition:transform .3s}
   .orb:hover{transform:scale(1.08) rotate(-8deg)}
-  header nav{display:flex;align-items:center;gap:14px}
-  header nav button{color:#777;padding:8px}
-  header nav button[aria-pressed=true]{color:var(--paper)}
+  header nav{display:flex;align-items:center;gap:10px}
   header nav i{width:9px;height:9px;border-radius:50%;background:var(--paper)}
+  header nav button{height:44px;padding:0 20px;border-radius:99px;transition:background .25s,color .25s}
+  header nav button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
   .pill{justify-self:end;display:inline-flex;align-items:center;gap:10px;height:55px;padding:0 18px;border-radius:99px;background:var(--paper);color:var(--ink);transition:transform .2s}
-  .pill::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;transition:transform .2s}
+  .pill{font-weight:700}
   .pill:hover{transform:scale(1.05)}
-  .pill:hover::after{transform:scale(1.8)}
-  .round{flex:none;width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);transition:transform .2s}
+  .round{flex:none;width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper);transition:transform .2s}
   .round:hover{transform:scale(1.08)}
   .x{font-size:24px;line-height:1}
   #list{position:fixed;inset:110px 0 0;overflow:auto;list-style:none;margin:0;padding:24px;text-align:center}
-  #list a{font-size:clamp(28px,6vw,48px);line-height:1.35}
-  #list a:hover,#list a:focus{color:#c8ff4d}
-  #title{position:fixed;bottom:36px;width:100%;text-align:center;pointer-events:none}
+  #list a{width:min(480px,88%);margin:0 auto;padding:0 28px;border-radius:99px;background:var(--k);color:var(--ink);font-size:clamp(24px,4.5vw,34px);font-weight:700;line-height:72px;letter-spacing:-.035em;white-space:nowrap}
+  #list a::after{content:attr(data-n);font-size:18px;font-weight:500}
+  #title{position:fixed;bottom:30px;left:0;right:0;width:fit-content;max-width:calc(100% - 180px);margin:auto;padding:12px 28px;border-radius:99px;background:var(--k,var(--paper));color:var(--ink);font-size:clamp(20px,3vw,30px);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  #title:empty{display:none}
   #about{position:fixed;inset:110px 0 0;overflow:auto;display:grid;align-content:safe center;padding:24px;text-align:center}
   #about p{max-width:720px;margin:auto;font-size:clamp(24px,4vw,34px);color:#999}
 
-  dialog{width:calc(100% - 46px);height:calc(100% - 46px);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
+  dialog{width:calc(100% - 46px);height:calc(100% - 46px);max-width:none;max-height:none;padding:0;border:0;border-radius:36px;background:var(--ink);color:var(--paper);overscroll-behavior:contain}
   dialog::backdrop{background:#000b}
   dialog[open]{animation:up .5s cubic-bezier(.2,.8,.2,1)}
   @keyframes up{from{opacity:0;transform:translateY(40px) scale(.97)}}
   #menu[open]{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:23px}
   .top{display:flex;justify-content:flex-end;align-items:center;gap:10px}
-  .big a{display:block;width:max-content;font-size:clamp(56px,13vw,96px);line-height:1.13;letter-spacing:-.04em;transition:transform .25s}
+  .big a{display:block;padding:0 .45em;border-radius:99px;background:var(--k);color:var(--ink);font-size:clamp(48px,11vw,96px);font-weight:700;line-height:1.4;letter-spacing:-.04em;transition:transform .25s}
+  .big a:nth-child(1){--k:var(--giallo)}.big a:nth-child(2){--k:var(--verde);margin-top:-6px}.big a:nth-child(3){--k:var(--arancio);margin-top:-6px}
   .big a:hover{transform:translateX(16px)}
   .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
   .foot div{display:flex;gap:9px}
 
   #intro{width:100%;height:100%;border-radius:0;background:var(--ink);color:var(--paper);text-align:center}
   #intro[open]{display:grid;place-content:center;justify-items:center;gap:36px}
-  #intro p{margin:0;font-size:30px;max-width:320px;line-height:1.05}
+  #intro p{margin:0;font-size:30px;font-weight:700;max-width:320px;line-height:1.05}
+  .pile{position:relative;width:min(380px,92vw);height:min(340px,42vh);overflow:hidden;border-radius:36px;font-size:30px;line-height:1}
+  .pile span{position:absolute;left:var(--x);top:var(--y);display:grid;place-items:center;width:250px;height:76px;margin:-38px 0 0 -125px;border-radius:99px;background:var(--k);color:var(--ink);rotate:var(--r)}
+  #intro[open] .pile span{animation:drop 1s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i)*90ms)}
+  @keyframes drop{from{translate:0 -460px}}
   #bSound{position:fixed;right:23px;bottom:23px;z-index:2;background:var(--paper);color:var(--ink)}
   #bSound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #bSound[aria-pressed=false] .on,#bSound[aria-pressed=true] .off{display:none}
   #intro .quiet{font-size:15px;color:#999;padding:8px}
   #intro form{display:grid;justify-items:center;gap:24px}
-  .fx{position:fixed;left:0;right:0;pointer-events:none;z-index:1}
-  .fx{top:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at center,transparent 45%,#000a 100%)}
   /* menu: si apre a cerchio dal bottone, le voci ruotano in 3D */
   #menu[open]{animation:iris .8s cubic-bezier(.7,0,.2,1) both}
   @keyframes iris{from{clip-path:circle(0 at 100% 0)}to{clip-path:circle(150% at 100% 0)}}
@@ -72,9 +75,11 @@
   #list li:nth-child(even){--side:1}
   #list li,#about span{--from:calc(var(--side,0)*45vw)}
   @keyframes fly{from{opacity:0;filter:blur(14px);transform:translate3d(var(--from),90px,-600px) rotateX(-80deg) rotateY(calc(var(--side,0)*-50deg))}}
-  #list a{display:inline-block;transition:transform .5s cubic-bezier(.2,1.6,.3,1),color .2s,letter-spacing .5s,opacity .35s,filter .35s}
-  #list:has(a:hover) a:not(:hover){opacity:.16;filter:blur(3px);transform:scale(.86)}
-  #list a:hover{transform:scale(1.3);letter-spacing:.03em}
+  #list a{display:flex;justify-content:space-between;align-items:center;gap:16px;transition:transform .5s cubic-bezier(.2,1.6,.3,1),opacity .35s,filter .35s}
+  #list li+li{margin-top:-6px}
+  #list li{translate:calc(var(--side) * min(70px,5vw))}  /* capsule sfalsate; translate non disturba le animazioni su transform */
+  #list:has(a:hover) a:not(:hover){opacity:.3;filter:blur(2px);transform:scale(.92)}
+  #list a:hover{transform:scale(1.08)}
   #list a.shake{animation:shake .12s linear infinite}
   @keyframes shake{25%{translate:-7px 0;rotate:-2deg}75%{translate:7px 0;rotate:2deg}}
   body.leaving #list{pointer-events:none}
@@ -83,13 +88,13 @@
   .peek{position:fixed;left:0;top:0;width:min(440px,42vw);height:auto;aspect-ratio:780/510;object-fit:cover;border-radius:20px;pointer-events:none;box-shadow:0 40px 90px #000c}
   .peek.on{transition:scale .5s,rotate .3s}
   .peek.flying{z-index:5;aspect-ratio:auto}
-  #list,#about{text-shadow:0 2px 14px #000,0 0 4px #000}  /* il testo resta leggibile sopra i cartoncini */
+  #about{text-shadow:0 2px 14px #000,0 0 4px #000}  /* il testo resta leggibile sopra i cartoncini */
   /* scheda progetto: entra ruotando, immagini legate allo scroll */
   /* scheda progetto: informazioni fisse a sinistra, immagini che scorrono a destra */
   :root{--hx:38vw;--hy:20px;--hw:calc(62vw - 20px);--hh:min(calc(var(--hw) * 510 / 780),calc(100vh - 40px))}
   #slot{position:fixed;left:var(--hx);top:var(--hy);width:var(--hw);height:var(--hh);visibility:hidden;pointer-events:none}
   #project{width:100%;height:100%;border-radius:0;background:var(--ink);color:var(--paper)}
-  #project img{display:block;width:100%;object-fit:cover;border-radius:20px}
+  #project img{display:block;width:100%;object-fit:cover;border-radius:36px}
   #project img#pHero{width:var(--hw);height:var(--hh)}
   .media{margin-left:var(--hx);width:var(--hw);padding:var(--hy) 0 20px}
   #project .shots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;perspective:1000px}
@@ -97,16 +102,16 @@
   #project .shots img:last-child{margin-top:64px}
   #project aside{position:fixed;left:0;top:0;bottom:0;width:var(--hx);padding:20px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;overflow:auto}
   #project aside form .pill{justify-self:start}
-  #pCount{margin:0 0 12px;color:#888}
+  #project #pCount{width:fit-content;margin:0 0 14px;padding:4px 14px;border-radius:99px;background:var(--k);color:var(--ink);font-weight:700}
   #project h1{font-size:clamp(38px,5.4vw,84px);line-height:.98;letter-spacing:-.045em;margin:0 0 20px;overflow-wrap:break-word}
   #project aside p{color:#bbb}
-  #project dl{margin:24px 0 0;border-top:1px solid #333}
-  #project dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #333}
-  #project dt{color:#888}#project dd{margin:0}
+  #project dl{margin:24px 0 0}
+  #project dl div{display:flex;justify-content:space-between;gap:12px;margin-top:-4px;padding:11px 20px;border-radius:99px;background:var(--giallo);color:var(--ink)}
+  #project dl div:nth-child(2){background:var(--verde)}#project dl div:nth-child(3){background:var(--arancio)}
+  #project dt{font-weight:700}#project dd{margin:0}
   .pn{display:flex;gap:10px;flex-wrap:wrap}
-  .pn a{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:99px;border:1px solid #444;transition:background .2s,color .2s,transform .2s}
-  .pn a:last-child{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-  .pn a:hover{background:var(--paper);color:var(--ink);transform:scale(1.05)}
+  .pn a{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:99px;background:var(--k);color:var(--ink);font-weight:700;transition:transform .2s}
+  .pn a:hover{transform:scale(1.05)}
   @media (max-width:760px){
     :root{--hx:14px;--hy:14px;--hw:calc(100vw - 28px);--hh:calc(var(--hw) * 510 / 780)}
     .media{margin-right:14px;padding-bottom:0}
@@ -120,7 +125,7 @@
   /* in fondo alla scheda spunta il lavoro successivo: continuando a scorrere sale */
   #project{overscroll-behavior:contain}
   .media{padding-bottom:90px!important}
-  .up{position:fixed;left:var(--hx);top:0;width:var(--hw);z-index:3;pointer-events:none;translate:0 100vh;transition:translate .45s cubic-bezier(.2,.8,.2,1)}
+  .up{position:fixed;left:var(--hx);top:0;width:var(--hw);z-index:3;pointer-events:none;translate:0 100vh;transition:translate .7s cubic-bezier(.33,1,.68,1)}
   #prevUp{translate:0 -120vh}
   #project .up img{height:var(--hh);box-shadow:0 0 60px #000c}
   @media (prefers-reduced-motion:reduce){.up{display:none}}
@@ -138,13 +143,13 @@
   @keyframes paper{from{background:transparent}}
   #project.cut::backdrop{animation:shade .6s ease-out}
   @keyframes shade{from{background:transparent}}
-  .fx,header,#title,#bSound{transition:opacity .5s,transform .2s,translate .35s}
-  body.diving .fx,body.diving header,body.diving #title,body.diving #bSound{opacity:0}
-  #intro[open] p,#intro[open] .orb,#intro[open] form{animation:fly 1.1s cubic-bezier(.2,.8,.2,1) both}
+  header,#title,#bSound{transition:opacity .5s,transform .2s,translate .35s}
+  body.diving header,body.diving #title,body.diving #bSound{opacity:0}
+  #intro[open] p,#intro[open] form{animation:fly 1.1s cubic-bezier(.2,.8,.2,1) both}
   #intro[open] p{animation-delay:.15s}#intro[open] form{animation-delay:.3s}
   .pill,.round,.orb{transition:transform .2s,translate .35s cubic-bezier(.2,.8,.2,1)}
   [hidden]{display:none!important}
-  @media (max-width:520px){.orb{width:52px;height:52px}.pill{height:46px;padding:0 14px}nav{gap:6px}header{inset-inline:14px}}
+  @media (max-width:520px){.orb{width:52px;height:52px}.pill{height:46px;padding:0 14px}nav{gap:6px}header nav button{padding:0 13px}header{inset-inline:14px}}
   /* easter egg: la spirale diventa un cerchio e l'about compare al suo interno */
   body.egg #about{inset:0;pointer-events:none}
   body.egg #about p{max-width:52vmin;font-size:clamp(17px,3.7vmin,40px);font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--paper)}
@@ -154,12 +159,15 @@
   #contact{position:fixed;inset:110px 0;overflow:auto;display:grid;align-content:safe center;justify-content:center;text-align:center;perspective:900px;text-shadow:0 2px 14px #000}
   #contact ul{list-style:none;margin:0;padding:24px}
   #contact li{animation:fly 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms)}
-  #contact a{display:inline-block;overflow-wrap:anywhere;font-size:clamp(28px,6.5vw,84px);font-weight:700;line-height:1.3;letter-spacing:-.035em;transition:color .2s,transform .4s cubic-bezier(.2,1.6,.3,1)}
-  #contact a:hover,#contact a:focus-visible{color:#c8ff4d;transform:scale(1.12)}
+  #contact a{display:inline-block;overflow-wrap:anywhere;margin-top:-6px;padding:0 .5em;border:3px solid var(--ink);border-radius:99px;background:var(--k);color:var(--ink);text-shadow:none;font-size:clamp(28px,6vw,76px);font-weight:700;line-height:1.45;letter-spacing:-.035em;transition:transform .4s cubic-bezier(.2,1.6,.3,1)}
+  #contact li:nth-child(1){--k:var(--giallo)}#contact li:nth-child(2){--k:var(--rosa)}#contact li:nth-child(3){--k:var(--pervinca)}
+  #contact a:hover,#contact a:focus-visible{transform:scale(1.08) rotate(-3deg)}
   /* arrivo dal match cut: lo sfondo è lo stesso colore del cerchio in cui è entrata la camera */
   body.vortex #contact{inset:0;background:var(--c);color:var(--ink);text-shadow:none}
   body.vortex header,body.vortex #bSound{z-index:2}
-  body.vortex #contact a:hover,body.vortex #contact a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:.12em}
+  body.vortex #contact a{background:var(--ink);color:var(--k)}
+  body.vortex .orb,body.vortex .pill,body.vortex #bSound{background:var(--ink);color:var(--paper)}
+  body.vortex :focus-visible{outline-color:var(--ink)}
   body.vortex #contact li{animation:lift 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*110ms)}
   @keyframes lift{from{opacity:0;transform:translateY(70px) scale(.94)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -167,7 +175,6 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div class="fx" aria-hidden="true"></div>
 <header>
   <a class="orb" href="#" aria-label="Home">TN</a>
   <nav aria-label="Vista">
@@ -194,7 +201,15 @@
 </button>
 
 <dialog id="intro" aria-label="Benvenuto">
-  <span class="orb">TN</span>
+  <div class="pile" aria-hidden="true">
+    <span style="--i:0;--x:12%;--y:30%;--r:58deg;--k:var(--verde)">identità</span>
+    <span style="--i:1;--x:84%;--y:22%;--r:-68deg;--k:var(--arancio)">poster</span>
+    <span style="--i:2;--x:46%;--y:14%;--r:-24deg;--k:var(--pervinca)">motion</span>
+    <span style="--i:3;--x:18%;--y:74%;--r:34deg;--k:var(--rosa)">packaging</span>
+    <span style="--i:4;--x:82%;--y:72%;--r:72deg;--k:#1668f0">web</span>
+    <span style="--i:5;--x:52%;--y:48%;--r:84deg;--k:var(--rosso)">type</span>
+    <span style="--i:6;--x:48%;--y:86%;--r:-18deg;--k:var(--giallo)">design</span>
+  </div>
   <p>[il tuo ruolo]<br>a [città]</p>
   <form method="dialog">
     <button class="pill" value="sound" autofocus>entra con suono</button>
@@ -234,24 +249,28 @@
 
 <script type="module">
 // Lavori segnaposto: sostituire con titoli, immagini e link veri.
+const PALETTE = ['#e6ec3a', '#2ec466', '#f5823c', '#6f86f0', '#f492c2', '#f25a5e', '#9cc8f5', '#1668f0', '#d957b8', '#3ccba0'];
 const works = ['Identità Aurora','App Marea','Poster Notturni','Packaging Sole','Sito Orbita','Type Ferro',
   'Editoriale Nord','Icone Prisma','Campagna Eco','Motion Onda','Libro Carta','Mostra Vetro']
-  .map((title, i) => ({ title, href: '#lavoro-' + (i + 1), hue: (i * 47) % 360 }));
+  .map((title, i) => ({ title, href: '#lavoro-' + (i + 1), color: PALETTE[i % PALETTE.length], accent: PALETTE[(i + 3) % PALETTE.length] }));
 
 const $ = id => document.getElementById(id);
 $('list').append(...works.map(w => {
   const li = document.createElement('li'), a = document.createElement('a');
-  a.textContent = w.title; a.href = w.href; li.append(a); return li;
+  a.textContent = w.title; a.href = w.href; li.append(a); li.style.setProperty('--k', w.color);
+  a.dataset.n = String(works.indexOf(w) + 1).padStart(2, '0'); return li;
 }));
 
 // immagini segnaposto disegnate al volo: sostituire con i file veri
-function art({ title, hue }, i) {
+function art({ title, color, accent }, i) {
   const c = document.createElement('canvas'); c.width = 780; c.height = 510;
   const g = c.getContext('2d');
-  g.fillStyle = `hsl(${hue} 80% 55%)`; g.fillRect(0, 0, 780, 510);
-  g.fillStyle = `hsl(${(hue + 150) % 360} 85% 65%)`;
-  g.beginPath(); g.arc(200 + (i % 4) * 130, 230, 150, 0, 7); g.fill();
-  g.fillStyle = '#0b0b0b'; g.font = '600 52px Helvetica, Arial'; g.fillText(title, 36, 466);
+  g.fillStyle = color; g.fillRect(0, 0, 780, 510);
+  // capsula che passa per il punto in cui entra la camera dei contatti: lì il colore resta pieno
+  const x = 200 + (i % 4) * 130, angle = [-1, .6, 2.2][i % 3], dx = Math.cos(angle) * 210, dy = Math.sin(angle) * 210;
+  g.strokeStyle = accent; g.lineWidth = 300; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x - dx, 230 - dy); g.lineTo(x + dx, 230 + dy); g.stroke();
+  g.fillStyle = '#000'; g.font = '700 58px -apple-system, Helvetica, Arial'; g.fillText(title, 36, 466);
   return c;
 }
 
@@ -330,6 +349,9 @@ function push(delta) {
   showNext(); clearTimeout(idle);
   if (Math.abs(pull) >= PULL) advance(Math.sign(pull)); else if (pull) idle = setTimeout(() => { pull = 0; showNext(); }, 600);
 }
+// accelerazione e frenata morbide (smootherstep): la velocità di punta è meno del doppio della media
+const GLIDE = Array.from({ length: 91 }, (_, k) => { const t = k / 90; return t * t * t * (t * (t * 6 - 15) + 10); });
+console.assert(GLIDE[0] === 0 && GLIDE[90] === 1 && GLIDE.every((e, k) => !k || (e > GLIDE[k - 1] && e - GLIDE[k - 1] < 2 / 90)), 'GLIDE');
 function advance(dir) {
   const p = $('project');
   if (advancing) return;
@@ -338,17 +360,20 @@ function advance(dir) {
   const source = $(dir > 0 ? 'nextUp' : 'prevUp').querySelector('img'), from = source.getBoundingClientRect(), to = $('slot').getBoundingClientRect();
   // la copia sta già nel posto d'arrivo e si muove solo con transform: niente ricalcolo di layout a ogni frame
   const card = source.cloneNode(); card.className = 'peek flying'; Object.assign(card.style, box(to));
-  const shift = `translate3d(${from.x - to.x}px,${from.y - to.y}px,0)`;
   source.parentElement.style.visibility = 'hidden'; // sennò l'originale resta in vista mentre la copia vola
   p.style.overflowY = 'hidden'; hold();
   p.append(card);
   pull = 0; showNext();
-  outs = [...p.querySelectorAll('.media, aside>div')].map(el => el.animate([{}, { opacity: 0, transform: `perspective(900px) translateY(${-45 * dir}vh) rotateX(${40 * dir}deg)` }], { duration: 650, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' }));
-  card.animate([
-    { transform: `perspective(1200px) ${shift} translateZ(0px) rotateX(0deg)` },
-    { transform: `perspective(1200px) translate3d(${(from.x - to.x) / 2}px,${(from.y - to.y) / 2}px,0) translateZ(90px) rotateX(${-22 * dir}deg)`, offset: .5 },
-    { transform: 'perspective(1200px) translate3d(0px,0px,0) translateZ(0px) rotateX(0deg)' },
-  ], { duration: 900, easing: 'cubic-bezier(.75,0,.15,1)', fill: 'forwards' }).onfinish = () => {
+  outs = [...p.querySelectorAll('.media, aside>div')].map(el => {
+    const media = el.className === 'media'; // il testo si sposta poco, per non passare sotto "chiudi"
+    return el.animate(GLIDE.map(e => ({ opacity: 1 - Math.min(1, e / (media ? .7 : .45)),
+      transform: `translate3d(0,${(media ? -45 : -6) * dir * e}vh,0) scale(${media ? 1 - .12 * e : 1})` })), { duration: 1500, fill: 'forwards' });
+  });
+  // la copia si inclina e viene avanti a metà volo, poi si posa: un'unica curva, senza cambi bruschi di velocità
+  card.animate(GLIDE.map(e => {
+    const arc = Math.sin(Math.PI * e);
+    return { transform: `perspective(1200px) translate3d(${(from.x - to.x) * (1 - e)}px,${(from.y - to.y) * (1 - e)}px,${90 * arc}px) rotateX(${-14 * dir * arc}deg)` };
+  }), { duration: 1500, fill: 'forwards' }).onfinish = () => {
     if (p.open && !p.classList.contains('bye') && location.hash === start) { byScroll = dir; location.hash = next; }
     else { card.remove(); outs.forEach(a => a.cancel()); advancing = false; source.parentElement.style.visibility = ''; }
   };
@@ -380,17 +405,18 @@ function route() {
     openIdx = i; leaveRect = null;
     $('project').classList.remove('bye');
     $('pTitle').textContent = w.title;
+    $('project').style.setProperty('--k', w.color);
     [$('pHero'), $('pShot1'), $('pShot2')].forEach((img, k) => {
       img.src = art(w, i + k).toDataURL(); img.alt = `${w.title}, immagine ${k + 1}`;
     });
     const n = works.length;
     $('pCount').textContent = `${String(i + 1).padStart(2, '0')} / ${n}`;
-    $('pPrev').href = works[(i + n - 1) % n].href; $('pNext').href = works[(i + 1) % n].href;
+    for (const [a, k] of [[$('pPrev'), (i + n - 1) % n], [$('pNext'), (i + 1) % n]]) { a.href = works[k].href; a.style.setProperty('--k', works[k].color); }
     if (!$('project').open) { $('project').classList.toggle('cut', cut); $('project').showModal(); }
     else {
       jumpTo = i; // chiudendo, il volo riporta al lavoro che si sta guardando
       outs.forEach(a => a.cancel());
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const el of $('project').querySelectorAll(byScroll ? '.shots, aside>div' : '.media, aside>div')) el.animate([{ opacity: 0, transform: `translateY(${60 * (byScroll || 1)}px)` }, {}], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const el of $('project').querySelectorAll(byScroll ? '.shots, aside>div' : '.media, aside>div')) el.animate([{ opacity: 0, transform: `translateY(${60 * (byScroll || 1)}px)` }, {}], { duration: 900, easing: 'cubic-bezier(.33,0,.2,1)' });
     }
     cut = false;
     $('project').scrollTop = 0;
@@ -570,9 +596,15 @@ function start(THREE) {
   renderer.domElement.setAttribute('aria-hidden', 'true'); // la versione accessibile è la lista
   document.body.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#0b0b0b', 9, 19);
+  scene.fog = new THREE.Fog('#000', 9, 19);
   const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
+  // su telefono al posto della spirale c'è un anello verticale di card raccolte
+  const phone = matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)');
+  // altezza nella pila in funzione della posizione: curva continua, ripida al centro (le due card che si scambiano non si toccano)
+  const stackY = p => -(.32 * p + .9 * Math.tanh(2.2 * p));
+  console.assert(stackY(0) === 0 && stackY(-.5) - stackY(.5) > 1.7 && stackY(1) > stackY(2), 'stackY');
   const resize = () => {
+    $('bSpiral').textContent = phone.matches ? 'anello' : 'spirale';
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
@@ -612,7 +644,7 @@ function start(THREE) {
     new THREE.PointsMaterial({ color: '#ffffff', size: .035, transparent: true, opacity: .55, depthWrite: false }));
   dust.position.z = -R; scene.add(dust);
 
-  let target = 0, current = 0, drag = null, moved = 0;
+  let target = 0, current = 0, drag = null, moved = 0, fling = 0;
   const DEEP = 12; // quanti lavori scorrere prima dell'easter egg: in giù l'about, in su i contatti
   let deep = 0, egg = 0, ring = 0, vort = 0, vortOn = false, hero = null;
   const dig = steps => {
@@ -623,8 +655,10 @@ function start(THREE) {
     deep = 0; drag = null; tick();
     if (calm) location.hash = down ? 'about' : 'contatti'; else if (down) egg = .001;
     else {
-      hero = cards[((Math.round(current) % works.length) + works.length) % works.length];
-      $('contact').style.setProperty('--c', `hsl(${(hero.userData.hue + 150) % 360} 85% 65%)`); // colore del cerchio disegnato da art()
+      // su telefono esce la card su cui l'anello si fermerà, non quella che sta ancora passando
+      if (phone.matches) target = Math.round(target);
+      hero = cards[((Math.round(phone.matches ? target : current) % works.length) + works.length) % works.length];
+      $('contact').style.setProperty('--c', hero.userData.accent); // colore della capsula disegnata da art()
       vortOn = true; drag = null;
     }
   };
@@ -645,10 +679,11 @@ function start(THREE) {
     if (drag === null) return;
     dig((drag - e.clientY) * .012);
     if (drag === null) return;
-    target += (drag - e.clientY) * .012; moved += Math.abs(drag - e.clientY); drag = e.clientY;
+    target += (drag - e.clientY) * .012; moved += Math.abs(drag - e.clientY); fling = drag - e.clientY; drag = e.clientY;
   });
   el.addEventListener('pointerup', () => {
-    drag = null;
+    if (phone.matches && drag !== null && moved >= 6 && !egg && !vortOn) target = Math.round(target + clamp(fling * .05, -2, 2)); // si ferma sempre su una card
+    drag = null; fling = 0;
     const card = moved < 6 && !listMode && !isPage() && !egg && !vort && hit();
     if (!card) return;
     tick();
@@ -670,6 +705,7 @@ function start(THREE) {
   const look = new THREE.Vector3(), rest = new THREE.Vector3(0, 0, -1.5), eye = new THREE.Vector2();
   let last = performance.now(), intro = calm ? 1 : 0, shown = -1, speed = 0, dive = 0, diving = null, focus = null, time = 0, scatter = 0;
   const goal = new THREE.Vector3(), spin = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), forward = new THREE.Vector3(0, 0, 1);
+  const right = new THREE.Vector3(1, 0, 0), tilted = new THREE.Quaternion();
 
   renderer.setAnimationLoop(now => {
     const dt = Math.min((now - last) / 1000, .05); last = now;
@@ -680,13 +716,14 @@ function start(THREE) {
     scatter = calm ? +away : damp(scatter, +away, 3, dt);
     if (away && !vort) target += calm ? 0 : dt * .25; // deriva lenta dietro a lista e about
     if (!calm) time += dt;
+    if (phone.matches && drag === null && !egg && !vort && !away) target = damp(target, Math.round(target), 5, dt); // mai ferma a metà tra due card
     current += (target - current) * (calm ? 1 : 1 - Math.exp(-dt * 4.5));
     speed = damp(speed, calm ? 0 : clamp(target - current, -3, 3) * (1 - scatter), 5, dt);
     intro = Math.min(1, intro + dt / 4.2);
     const out = 1 - ease(intro); // 1 all'ingresso, 0 a fine volo
 
     // easter egg: la spirale si chiude in un cerchio mentre la camera ci gira attorno e si ferma di fronte
-    if (egg) { egg = Math.min(1, egg + dt / 2.8); target += dt * 9 * Math.sin(Math.PI * egg); }
+    if (egg) { egg = Math.min(1, egg + dt / 2.8); target += dt * (phone.matches ? 3 : 9) * Math.sin(Math.PI * egg); }
     if (egg) ring = ease(clamp(egg / .92, 0, 1));
     else ring = damp(ring, isAbout() && document.body.classList.contains('egg') ? 1 : 0, 3.5, dt);
     const sweep = egg ? Math.sin(Math.PI * ease(egg)) : 0; // parte e torna a zero: l'arrivo è fermo
@@ -698,7 +735,7 @@ function start(THREE) {
     } else if (vort && !(isContact() && document.body.classList.contains('vortex'))) vort = Math.max(0, vort - dt / 2.4);
     const phase = (from, to) => ease(clamp((vort - from) / (to - from), 0, 1));
     const orbit = phase(0, .66), arcV = Math.sin(Math.PI * orbit); // giro di gru: parte e torna fermo
-    const fade = phase(.12, .6), come = phase(.18, .62), push = phase(.5, 1);
+    const fade = phone.matches ? phase(.3, .65) : phase(.12, .6), come = phase(.18, .62), push = phase(.5, 1);
 
     // tuffo: avanti quando si apre un lavoro, indietro quando si torna
     dive = clamp(dive + (diving ? dt / 1.7 : -dt / 1.3), 0, 1);
@@ -707,10 +744,11 @@ function start(THREE) {
     else if (!dive) focus = null;
     document.body.classList.toggle('diving', dive > .15 || egg > .1 || (vort > .08 && !isContact()));
 
-    const hovered = away || egg || vort ? null : hit();
+    const hovered = away || egg || vort || phone.matches ? null : hit();
     const k = calm ? 0 : 1;
     for (const m of cards) {
-      const p = wrap(m.userData.i - current, works.length), u = m.userData;
+      const roll = phone.matches && m !== hero ? orbit * works.length : 0; // un giro intero: parte e torna allo stesso posto
+      const p = wrap(m.userData.i - current + roll, works.length), u = m.userData;
       m.userData.hover = damp(m.userData.hover, m === hovered ? 1 : 0, 8, dt);
       const spread = 1 + scatter * .45 + out * 1.2 + d * 1.6 + fade * .9; // nel tuffo gli altri esplodono
       const a = p * .72 + orbit * Math.PI * 2; // elica: angolo del cartoncino
@@ -726,25 +764,66 @@ function start(THREE) {
       m.material.opacity = clamp((works.length / 2 - Math.abs(p)) / 1.5, 0, 1) * (1 - scatter * .55) * (1 - d * .85) * (1 - fade);
       m.userData.unroll.value = 0; m.userData.crop.value = 1;
       m.renderOrder = 0; m.material.depthTest = true;
+      let shade = 1;
+      if (phone.matches) {
+        // niente ordine di disegno forzato: decide la profondità vera, quindi nessuna card "salta" sopra un'altra
+        const soft = Math.sqrt(p * p + .1) - .316, open = 1 + out * 2 + scatter * .8 + d * 1.6 + fade * .9;
+        m.position.set(scatter * Math.sin(u.i * 2.4) * 1.6, stackY(p) * open, -1.5 - soft * .4);
+        m.rotation.set(Math.tanh(1.5 * p) * .28 + speed * .08 * k + out * 1.4 * Math.sin(u.i * 2.4), scatter * 2 * Math.sin(u.i) + out * 2.5, Math.sin(u.i * 2.4) * .03 * Math.tanh(soft * 2));
+        m.scale.setScalar(Math.max(.001, (1 - soft * .055) * born));
+        u.flex.value *= .2; // curvata di più attraverserebbe la card vicina
+        u.unroll.value = 1; u.size.value.set(260, 170);
+        const wheel = 1 - (1 - arcV) ** 3;
+        if (wheel) {
+          const a = p * Math.PI * 2 / works.length;
+          m.position.lerp(goal.set(0, -Math.sin(a) * 2.2, -1.5 + (Math.cos(a) - 1) * 2.2), wheel);
+          m.rotation.x = lerp(m.rotation.x, a, wheel);
+          m.scale.multiplyScalar(lerp(1, .62, wheel)); // abbastanza piccole da non incastrarsi nella ruota
+        }
+        if (m === hero) m.position.z += ease(clamp(vort / .2, 0, 1)) * 1.2; // si stacca in avanti prima che la ruota giri
+        // le card non diventano trasparenti (si vedrebbero una attraverso l'altra): si scuriscono
+        shade = (1 - scatter * .55) * (1 - d * .85) * (1 - fade);
+        m.material.opacity = clamp((works.length / 2 - Math.abs(p)) / .8, 0, 1) * clamp(shade * 8, 0, 1);
+      }
+      m.material.color.setScalar(shade);
     }
 
     // camera: orbita attorno alla spirale (mouse + respiro a mano libera), arretra e rolla con la velocità
     eye.x = damp(eye.x, mouse.x * k, 2.5, dt); eye.y = damp(eye.y, mouse.y * k, 2.5, dt);
     const narrow = Math.max(0, 1.2 - camera.aspect);
-    const dist = 8 + narrow * 7 + out * 17 + Math.abs(speed) * 1.9 - sweep * 4 + arcV * 5;
-    const yaw = eye.x * .55 + Math.sin(time * .23) * .09 * k - out * 3.3;
-    const pitch = eye.y * .34 + Math.sin(time * .31) * .05 * k + out * 1.1 - speed * .12;
+    const dist = (phone.matches ? 9.4 : 8 + narrow * 7) + out * 17 + Math.abs(speed) * 1.9 - sweep * (phone.matches ? 2 : 4) + arcV * (phone.matches ? 3 : 5);
+    const flat = phone.matches ? .3 : 1; // la pila è piatta: la camera le gira attorno molto meno
+    const yaw = (eye.x * .55 + Math.sin(time * .23) * .09 * k - out * 3.3) * flat;
+    const pitch = (eye.y * .34 + Math.sin(time * .31) * .05 * k + out * 1.1 - speed * .12) * flat;
     camera.position.setFromSphericalCoords(dist, Math.PI / 2 - pitch, yaw).add(rest);
     look.copy(rest);
     // nel tuffo la camera fa un giro di gru attorno al lavoro
-    camera.position.setFromSphericalCoords(dist - d * 3, Math.PI / 2 - pitch - arc * .5 - sweep * .9 - arcV * .7, yaw + arc * 1.1 + sweep * 1.9 - arcV * 1.6).add(rest);
+    camera.position.setFromSphericalCoords(dist - d * 3, Math.PI / 2 - pitch - arc * .5 - sweep * (phone.matches ? .5 : .9) - arcV * (phone.matches ? .45 : .7), yaw + arc * 1.1 + (phone.matches ? 0 : sweep * 1.9 - arcV * 1.6)).add(rest);
     camera.lookAt(look);
-    camera.rotateZ((-speed * .13 + out * .7) * (1 - d) * (1 - ring) + arc * .35 + (egg ? ease(egg) * Math.PI * 2 : 0) + arcV * .55); // finisce sempre dritta
-    camera.fov = 42 + out * 34 + Math.abs(speed) * 11 * (1 - ring) + arc * 26 + sweep * 30 + arcV * 24; // grandangolo quando corre
+    camera.rotateZ((-speed * .13 + out * .7) * (1 - d) * (1 - ring) + arc * .35 + (phone.matches ? 0 : (egg ? ease(egg) * Math.PI * 2 : 0) + arcV * .55)); // finisce sempre dritta
+    camera.fov = 42 + out * 34 + Math.abs(speed) * 11 * (1 - ring) + arc * 26 + sweep * (phone.matches ? 18 : 30) + arcV * (phone.matches ? 16 : 24); // grandangolo quando corre
     camera.updateProjectionMatrix();
 
     // il cerchio è costruito davanti alla camera: all'arrivo è perfettamente tondo e centrato, e l'about ci sta dentro
-    if (ring > .001) {
+    if (ring > .001 && phone.matches) {
+      camera.updateMatrixWorld();
+      const depth = 9, unit = 2 * depth * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+      const radius = Math.min(innerWidth, innerHeight) * .4, w = radius * 2 * Math.PI / works.length * .82;
+      // prima la pila si apre in una ruota di taglio, poi la ruota si volta verso di noi (al ritorno, al contrario)
+      const open = ease(clamp(ring / .45, 0, 1)), face = ease(clamp((ring - .45) / .55, 0, 1)), turn = face * Math.PI / 2;
+      for (const m of cards) {
+        const u = m.userData, a = turn - wrap(u.i - current, works.length) * Math.PI * 2 / works.length;
+        const r = radius * (1 + (1 - face) * .6) * unit;
+        camera.localToWorld(goal.set(Math.cos(a) * r * Math.sin(turn), Math.sin(a) * r, -depth + Math.cos(a) * r * Math.cos(turn)));
+        m.position.lerp(goal, open);
+        spin.setFromAxisAngle(right, -a).slerp(tilted.setFromAxisAngle(forward, a - Math.PI / 2), face).premultiply(camera.quaternion);
+        m.quaternion.slerp(spin, open);
+        m.scale.setScalar(lerp(m.scale.x, w * unit / 2.6, Math.min(1, open * 1.5)));
+        u.flex.value *= 1 - open;
+        m.material.opacity = lerp(m.material.opacity, 1, face);
+        m.material.color.setScalar(lerp(m.material.color.r, 1, open));
+      }
+    } else if (ring > .001) {
       camera.updateMatrixWorld();
       const depth = 9, unit = 2 * depth * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
       const radius = Math.min(innerWidth, innerHeight) * .4, w = radius * 2 * Math.PI / works.length * .82, h = w * 1.7 / 2.6;
@@ -754,7 +833,7 @@ function start(THREE) {
         m.position.lerp(goal, ring);
         m.quaternion.slerp(spin.setFromAxisAngle(forward, a - Math.PI / 2).premultiply(camera.quaternion), ring);
         m.scale.setScalar(lerp(m.scale.x, w * unit / 2.6, ring));
-        u.unroll.value = ring; u.size.value.set(260, 170); // angoli in proporzione alla card, non in pixel
+        u.unroll.value = phone.matches ? 1 : ring; u.size.value.set(260, 170); // angoli in proporzione alla card, non in pixel
         u.flex.value *= 1 - ring;
         m.material.opacity = lerp(m.material.opacity, 1, ring);
       }
@@ -773,8 +852,10 @@ function start(THREE) {
       hero.quaternion.slerp(camera.quaternion, come);
       hero.scale.setScalar(lerp(hero.scale.x, s, come));
       const u = hero.userData;
-      u.unroll.value = come; u.size.value.set(260, 170); u.flex.value *= 1 - come;
-      hero.material.opacity = 1; hero.renderOrder = 10; hero.material.depthTest = false;
+      u.unroll.value = phone.matches ? 1 : come; u.size.value.set(260, 170); u.flex.value *= 1 - come;
+      hero.material.opacity = 1; hero.material.depthTest = false;
+      hero.material.color.setScalar(1);
+      if (!phone.matches || come > .05) hero.renderOrder = 10; // su telefono passa davanti solo quando esce dall'anello
     }
 
     // match cut: il cartoncino fa una capriola e atterra esattamente dove starà l'immagine della scheda
@@ -788,15 +869,15 @@ function start(THREE) {
       focus.quaternion.slerp(camera.quaternion, d).multiply(spin.setFromAxisAngle(up, d * Math.PI * 2));
       focus.scale.set(lerp(focus.scale.x, w * unit / 2.6, d), lerp(focus.scale.y, h * unit / 1.7, d), 1);
       const u = focus.userData;
-      u.unroll.value = d; u.size.value.set(w, h);
+      u.unroll.value = phone.matches ? 1 : d; u.size.value.set(w, h);
       u.crop.value = lerp(1, h / (w * 510 / 780), d); // ritaglio come object-fit: cover
       u.flex.value = arc * .9;
-      focus.material.opacity = 1;
+      focus.material.opacity = 1; focus.material.color.setScalar(1);
       focus.renderOrder = 10; focus.material.depthTest = false;
     }
 
     const range = focus ? lerp(camera.position.distanceTo(look), 3, d) : camera.position.distanceTo(look);
-    for (const m of cards) m.userData.blur.value = m === focus ? 0 : clamp((camera.position.distanceTo(m.position) - range - .4) * .75 + scatter * 2.5, 0, 4.5) * (1 - ring) * (m === hero ? 1 - come : 1);
+    for (const m of cards) m.userData.blur.value = m === focus ? 0 : clamp((camera.position.distanceTo(m.position) - range - .4) * .75 + scatter * 2.5, 0, 4.5) * (1 - ring) * (m === hero ? 1 - come : 1) * (phone.matches ? .35 : 1);
     dust.rotation.y = time * .015 + current * .12;
     dust.position.y = current * .25 % 1;
     scene.fog.near = range + 1.5 + ring * 20; scene.fog.far = range + 12 + ring * 20;
@@ -804,6 +885,7 @@ function start(THREE) {
     const front = ((Math.round(current) % works.length) + works.length) % works.length;
     if (front !== shown) {
       $('title').textContent = works[shown = front].title;
+      $('title').style.setProperty('--k', works[front].color);
       if (!calm) $('title').animate([{ opacity: 0, transform: 'translateY(24px)', letterSpacing: '.3em', filter: 'blur(8px)' }, {}], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     el.style.cursor = drag !== null ? 'grabbing' : hovered ? 'pointer' : 'grab';
