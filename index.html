@@ -336,18 +336,28 @@ function advance(dir) {
   advancing = true; clearTimeout(idle);
   const start = location.hash, next = $(dir > 0 ? 'pNext' : 'pPrev').getAttribute('href');
   const source = $(dir > 0 ? 'nextUp' : 'prevUp').querySelector('img'), from = source.getBoundingClientRect(), to = $('slot').getBoundingClientRect();
-  const card = source.cloneNode(); card.className = 'peek flying'; Object.assign(card.style, box(from));
+  // la copia sta già nel posto d'arrivo e si muove solo con transform: niente ricalcolo di layout a ogni frame
+  const card = source.cloneNode(); card.className = 'peek flying'; Object.assign(card.style, box(to));
+  const shift = `translate3d(${from.x - to.x}px,${from.y - to.y}px,0)`;
+  source.parentElement.style.visibility = 'hidden'; // sennò l'originale resta in vista mentre la copia vola
+  p.style.overflowY = 'hidden'; hold();
   p.append(card);
   pull = 0; showNext();
-  outs = [...p.querySelectorAll('.media, aside>div')].map(el => el.animate([{}, { opacity: 0, filter: 'blur(10px)', transform: `perspective(900px) translateY(${-45 * dir}vh) rotateX(${40 * dir}deg)` }], { duration: 650, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' }));
+  outs = [...p.querySelectorAll('.media, aside>div')].map(el => el.animate([{}, { opacity: 0, transform: `perspective(900px) translateY(${-45 * dir}vh) rotateX(${40 * dir}deg)` }], { duration: 650, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' }));
   card.animate([
-    { ...box(from), transform: 'none' },
-    { transform: `perspective(1200px) translateZ(90px) rotateX(${-22 * dir}deg)`, offset: .5 },
-    { ...box(to), transform: 'none' },
+    { transform: `perspective(1200px) ${shift} translateZ(0px) rotateX(0deg)` },
+    { transform: `perspective(1200px) translate3d(${(from.x - to.x) / 2}px,${(from.y - to.y) / 2}px,0) translateZ(90px) rotateX(${-22 * dir}deg)`, offset: .5 },
+    { transform: 'perspective(1200px) translate3d(0px,0px,0) translateZ(0px) rotateX(0deg)' },
   ], { duration: 900, easing: 'cubic-bezier(.75,0,.15,1)', fill: 'forwards' }).onfinish = () => {
     if (p.open && !p.classList.contains('bye') && location.hash === start) { byScroll = dir; location.hash = next; }
-    else { card.remove(); outs.forEach(a => a.cancel()); advancing = false; }
+    else { card.remove(); outs.forEach(a => a.cancel()); advancing = false; source.parentElement.style.visibility = ''; }
   };
+}
+// l'inerzia del trackpad non deve far scorrere il lavoro appena arrivato: scroll fermo finché il gesto non finisce
+let release;
+function hold() {
+  clearTimeout(release);
+  release = setTimeout(() => { if (advancing) return hold(); $('project').style.overflowY = ''; wheelLocked = false; }, 200);
 }
 $('project').addEventListener('scroll', showNext);
 $('project').addEventListener('wheel', e => {
@@ -355,7 +365,7 @@ $('project').addEventListener('wheel', e => {
   const sameGesture = e.timeStamp - lastWheel < 250;
   lastWheel = e.timeStamp;
   if (!sameGesture) fromTop = atTop();
-  if (wheelLocked && sameGesture) return;
+  if (advancing || (wheelLocked && sameGesture)) { if ($('project').style.overflowY) hold(); return; }
   wheelLocked = false;
   push(e.deltaY * (e.deltaMode ? 16 : 1));
 }, { passive: true });
@@ -384,6 +394,7 @@ function route() {
     }
     cut = false;
     $('project').scrollTop = 0;
+    for (const up of $('project').querySelectorAll('.up')) up.style.visibility = '';
     const after = (i + 1) % n, landed = $('project').querySelector(':scope > .peek');
     $('nextUp').querySelector('img').src = art(works[after], after).toDataURL();
     const before = (i + n - 1) % n;
