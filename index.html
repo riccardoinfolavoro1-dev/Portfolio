@@ -32,7 +32,8 @@
   #list{position:fixed;inset:110px 0 0;overflow:auto;list-style:none;margin:0;padding:24px;text-align:center}
   #list a{font-size:clamp(28px,6vw,48px);line-height:1.35}
   #list a:hover,#list a:focus{color:#c8ff4d}
-  #title{position:fixed;bottom:30px;left:0;right:0;width:fit-content;max-width:calc(100% - 40px);margin:auto;padding:12px 28px;border-radius:99px;background:var(--k,var(--paper));color:var(--ink);font-size:clamp(20px,3vw,30px);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  #title{position:fixed;bottom:30px;left:0;right:0;width:fit-content;max-width:calc(100% - 40px);margin:auto;padding:12px 28px;border-radius:99px;background:var(--k,var(--paper));color:var(--ink);font-size:clamp(20px,3vw,30px);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+  body.diving #title{pointer-events:none}
   #title:empty{display:none}
   #about{position:fixed;inset:110px 0 0;overflow:auto;display:grid;align-content:safe center;padding:24px;text-align:center}
   #about p{max-width:720px;margin:auto;font-size:clamp(24px,4vw,34px);color:#999}
@@ -217,14 +218,14 @@
   <button class="pill" id="bMenu">menu</button>
 </header>
 <ul id="list" hidden></ul>
-<div id="title" aria-live="polite"></div>
+<a id="title" aria-live="polite"></a>
 <main id="about" hidden>
   <p>Ciao, sono [il tuo nome], designer a [città]. Qui due o tre frasi su cosa fai, come lavori e cosa ti piace progettare.</p>
 </main>
 <main id="contact" hidden aria-label="Contatti">
   <ul>
     <li style="--i:0"><a href="mailto:tuo@email.com">tuo@email.com</a></li>
-    <li style="--i:1"><a href="https://www.instagram.com/">Instagram</a></li>
+    <li style="--i:1"><a href="https://www.instagram.com/crz.rick/">Instagram</a></li>
     <li style="--i:2"><a href="https://www.linkedin.com/">LinkedIn</a></li>
   </ul>
 </main>
@@ -260,7 +261,7 @@
   <div class="foot">
     <a href="mailto:tuo@email.com">tuo@email.com</a>
     <!-- segnaposto: mettere i profili veri -->
-    <div><a class="round" href="#" aria-label="Instagram">Ig</a><a class="round" href="#" aria-label="X">X</a><a class="round" href="#" aria-label="Behance">Bē</a><a class="round" href="#" aria-label="LinkedIn">in</a></div>
+    <div><a class="round" href="https://www.instagram.com/crz.rick/" aria-label="Instagram">Ig</a><a class="round" href="#" aria-label="X">X</a><a class="round" href="#" aria-label="Behance">Bē</a><a class="round" href="#" aria-label="LinkedIn">in</a></div>
   </div>
 </dialog>
 
@@ -519,6 +520,25 @@ $('menu').addEventListener('click', async e => {
   const out = wipe(document.body, color);
   out.animate({ clipPath: ['circle(150% at 50% 50%)', 'circle(0% at 50% 50%)'] }, { duration: 850, delay: 150, easing: ease, fill: 'both' }).onfinish = () => out.remove();
 });
+// chiusura con la X (o Esc): la X si svita, le voci scivolano via e il menu si richiude a cerchio dentro il bottone
+async function closeMenu(e) {
+  const menu = $('menu');
+  if (calmUI) return;
+  e.preventDefault();
+  if (menu.classList.contains('bye')) return;
+  menu.classList.add('bye');
+  const x = menu.querySelector('.x'), r = x.getBoundingClientRect(), at = `at ${r.x + r.width / 2}px ${r.y + r.height / 2}px`, ease = 'cubic-bezier(.7,0,.2,1)';
+  const out = [
+    x.animate({ rotate: ['0deg', '180deg'] }, { duration: 500, easing: ease, fill: 'forwards' }),
+    ...[...menu.querySelectorAll('.big a, .foot')].map((el, i) => el.animate({ opacity: 0, translate: '0 60px' }, { duration: 350, delay: i * 50, easing: ease, fill: 'forwards' })),
+    menu.animate({ opacity: 0 }, { pseudoElement: '::backdrop', duration: 700, fill: 'forwards' }),
+    menu.animate({ clipPath: [`circle(150% ${at})`, `circle(0% ${at})`] }, { duration: 650, delay: 150, easing: ease, fill: 'forwards' }),
+  ];
+  await out.at(-1).finished;
+  menu.close(); menu.classList.remove('bye'); out.forEach(an => an.cancel());
+}
+$('menu').querySelector('form').addEventListener('submit', closeMenu);
+$('menu').addEventListener('cancel', closeMenu);
 // ogni cosa cliccata risponde con un piccolo rimbalzo
 document.addEventListener('click', e => {
   const el = e.target.closest('a, button');
@@ -784,6 +804,12 @@ function start(THREE) {
     else diving = card;
   });
   el.addEventListener('pointercancel', () => drag = null);
+  // la pillola col nome apre il lavoro con lo stesso tuffo del clic sulla card
+  $('title').addEventListener('click', e => {
+    if (calm || egg || vort || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    target += wrap(shown - target, works.length); diving = cards[shown];
+  });
   addEventListener('keydown', e => {
     if (listMode || isPage() || document.querySelector('dialog[open]')) return;
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -982,6 +1008,7 @@ function start(THREE) {
     if (front !== shown) {
       $('title').textContent = works[shown = front].title;
       $('title').style.setProperty('--k', works[front].color);
+      $('title').href = works[front].href;
       if (!calm) $('title').animate([{ opacity: 0, transform: 'translateY(24px)', letterSpacing: '.3em', filter: 'blur(8px)' }, {}], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     el.style.cursor = drag !== null ? 'grabbing' : hovered ? 'pointer' : 'grab';
