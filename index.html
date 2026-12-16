@@ -551,6 +551,8 @@ document.addEventListener('click', e => {
   if (el && !calmUI) el.animate({ scale: [1, .9, 1.08, 1] }, { duration: 450, easing: 'ease-out' });
 });
 if (!location.hash) { $('intro').showModal(); $('intro').focus(); }
+// "#home" serve solo a saltare l'intro tornando dal poster: tolto subito, così ricaricando l'intro c'è
+if (location.hash === '#home') history.replaceState(null, '', location.pathname + location.search);
 // "entra": le pillole cadono fuori dallo schermo, il riquadro si ritira, poi parte il volo 3D
 $('intro').querySelector('form').addEventListener('submit', e => {
   if (calmUI) return;
