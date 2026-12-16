@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poster in realtà aumentata — Limen Festival</title>
+<style>
+  :root{--ink:#000;--paper:#fafafa;--rosa:#f492c2}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;background:var(--ink);color:var(--paper);font:500 18px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;text-align:center}
+  [hidden]{display:none!important}
+  main{min-height:100dvh;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:32px;padding:96px 24px 32px}
+  #art{display:block;height:min(68dvh,130vw);max-width:100%;aspect-ratio:1131/1600;border-radius:24px;animation:float 6s ease-in-out infinite,in 1s cubic-bezier(.16,1,.3,1) backwards}
+  .side{display:grid;justify-items:center;gap:18px;max-width:320px;animation:in 1s .15s cubic-bezier(.16,1,.3,1) backwards}
+  h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1;letter-spacing:-.04em}
+  p{margin:0;color:#bbb;text-wrap:balance}
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-width:160px;height:55px;padding:0 22px;border:0;border-radius:99px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .2s}
+  .pill:hover{transform:scale(1.05)}
+  :focus-visible{outline:3px solid var(--rosa);outline-offset:3px}
+  #qr{width:180px!important;height:180px!important;border-radius:20px}
+  @media (max-width:760px),(pointer:coarse){#desk{display:none}}
+  .bar{position:fixed;left:16px;top:max(16px,env(safe-area-inset-top));z-index:2}
+  /* MindAR mette il video della fotocamera dietro (z-index negativo): il contenitore deve fare da livello a sé */
+  #ar{position:fixed;inset:0;z-index:1;overflow:hidden;background:var(--ink)}
+  #hint{position:fixed;left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:12px}
+  #hint p{padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--paper)}
+  @keyframes in{from{opacity:0;transform:translateY(60px) scale(.94)}}
+  @keyframes float{50%{translate:0 -8px;rotate:.5deg}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}</script>
+</head>
+<body>
+<div class="bar"><a class="pill" href="./#home">← indietro</a></div>
+
+<main>
+  <img id="art" src="poster.jpg" alt="Poster A3 del Limen Salerno Festival 2026: tre dadi rossi con le date 25, 26 e 27 giugno">
+  <div class="side">
+    <h1>Inquadra il poster</h1>
+    <p>Apri la fotocamera, punta il poster e guardalo muoversi.</p>
+    <button class="pill" id="go">inquadra</button>
+    <p id="error" role="alert" hidden></p>
+    <div id="desk" class="side">
+      <canvas id="qr" role="img" aria-label="Codice QR per aprire questa pagina sul telefono"></canvas>
+      <p>Sul telefono: scansiona il codice, poi inquadra il poster qui accanto.</p>
+    </div>
+  </div>
+</main>
+
+<div id="ar" hidden></div>
+<div id="hint" hidden>
+  <p id="status" aria-live="polite">Carico…</p>
+  <button class="pill" id="sound" aria-pressed="false">attiva audio</button>
+</div>
+<video id="clip" src="poster.mp4" loop muted playsinline preload="metadata" hidden></video>
+
+<script type="module">
+const $ = id => document.getElementById(id), clip = $('clip');
+
+import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm')
+  .then(q => q.default.toCanvas($('qr'), location.href.split('#')[0], { width: 360, margin: 2 }))
+  .catch(() => $('desk').hidden = true);
+
+$('sound').onclick = () => {
+  clip.muted = !clip.muted;
+  $('sound').textContent = clip.muted ? 'attiva audio' : 'togli audio';
+  $('sound').setAttribute('aria-pressed', !clip.muted);
+};
+
+$('go').onclick = async () => {
+  $('go').disabled = true; $('go').textContent = 'apro…'; $('error').hidden = true;
+  // iPhone: il video va "sbloccato" dentro il tocco, più tardi non partirebbe
+  clip.play().then(() => clip.pause()).catch(() => {});
+  try {
+    const THREE = await import('three');
+    const { MindARThree } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js');
+    $('ar').hidden = false; document.querySelector('main').hidden = true;
+    const ar = new MindARThree({ container: $('ar'), imageTargetSrc: 'poster.mind', uiLoading: 'no', uiScanning: 'no' });
+    $('hint').hidden = false;
+    const map = new THREE.VideoTexture(clip); map.colorSpace = THREE.SRGBColorSpace;
+    // largo 1 = larghezza del poster; l'altezza segue il video
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 2382 / 1684), new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0 }));
+    const anchor = ar.addAnchor(0);
+    anchor.group.add(plane);
+    anchor.onTargetFound = () => { clip.play(); $('status').textContent = 'Poster agganciato'; };
+    anchor.onTargetLost = () => { clip.pause(); plane.material.opacity = 0; $('status').textContent = 'Inquadra il poster intero'; };
+    await ar.start();
+    $('status').textContent = 'Inquadra il poster intero';
+    ar.renderer.setAnimationLoop(() => {
+      // dissolvenza in ingresso, così il video non "scatta" sopra il foglio
+      if (anchor.group.visible && clip.readyState >= 2) plane.material.opacity = Math.min(1, plane.material.opacity + .05);
+      ar.renderer.render(ar.scene, ar.camera);
+    });
+    addEventListener('pagehide', () => ar.stop(), { once: true });
+    addEventListener('pageshow', e => e.persisted && location.reload()); // tornando avanti la fotocamera va riaperta da capo
+  } catch (e) {
+    console.error(e);
+    $('ar').hidden = true; $('ar').replaceChildren(); $('hint').hidden = true; document.querySelector('main').hidden = false;
+    $('go').disabled = false; $('go').textContent = 'inquadra'; $('error').hidden = false;
+    $('error').textContent = 'Non riesco ad aprire la fotocamera. Consenti l’accesso dalle impostazioni del browser e riprova.';
+  }
+};
+</script>
+</body>
+</html>
